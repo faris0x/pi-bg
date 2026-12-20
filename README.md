@@ -16,7 +16,7 @@ Command-driven terminal background palettes for the Pi coding agent in Kitty. Sh
 From npm, after the package is published:
 
 ```sh
-pi install npm:pi-bg
+pi install npm:@faris0x/pi-bg
 ```
 
 From Git:
