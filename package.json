@@ -1,0 +1,52 @@
+{
+  "name": "pi-bg",
+  "version": "0.1.0",
+  "description": "Command-driven terminal background palettes for the Pi coding agent in Kitty, with Claude Dark, Claude Light and more built in.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Faris Alfarhan <alfarhan@faris0x.dev>",
+  "homepage": "https://github.com/faris0x/pi-bg#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/faris0x/pi-bg.git"
+  },
+  "bugs": {
+    "url": "https://github.com/faris0x/pi-bg/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "pi-coding-agent",
+    "kitty",
+    "terminal",
+    "background",
+    "palette",
+    "theme",
+    "claude"
+  ],
+  "files": [
+    "extensions",
+    "src",
+    "examples",
+    "pi-bg.schema.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/bg.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "prepublishOnly": "npm test"
+  }
+}

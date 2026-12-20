@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/faris0x/pi-bg/main/pi-bg.schema.json",
+  "startup": null,
+  "palettes": {
+    "frost": {
+      "description": "Cold blue dusk",
+      "background": "#141C24",
+      "foreground": "#DDE7EF",
+      "cursor": "#9CC7E8",
+      "cursorText": "#141C24",
+      "selectionBackground": "#2A3B4D",
+      "selectionForeground": "#DDE7EF"
+    }
+  }
+}

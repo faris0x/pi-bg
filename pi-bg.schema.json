@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/faris0x/pi-bg/main/pi-bg.schema.json",
+  "title": "pi-bg configuration",
+  "description": "Configuration for the pi-bg Pi extension. Stored at ~/.pi/agent/pi-bg.json, $PI_CODING_AGENT_DIR/pi-bg.json, or $PI_BG_CONFIG.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema URL for editor validation."
+    },
+    "startup": {
+      "type": ["string", "null"],
+      "description": "Palette to apply automatically on session start. Set to null (the default) for manual /bg control."
+    },
+    "palettes": {
+      "type": "object",
+      "description": "Custom palettes mapped by name. Names are normalized to lowercase. A custom palette may override a built-in name.",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+        "not": {
+          "enum": [
+            "help",
+            "list",
+            "ls",
+            "set",
+            "use",
+            "status",
+            "off",
+            "restore",
+            "reset",
+            "reload"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/palette"
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\s\\u0000-\\u001F\\u007F;=]+$",
+      "description": "A Kitty color value such as #RRGGBB, an X11 color name, or a Kitty color encoding without whitespace, semicolons, or '='."
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["background", "foreground"],
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Short label shown by /bg list, /bg status, and completions."
+        },
+        "background": {
+          "$ref": "#/$defs/color",
+          "description": "Default terminal background (canvas) color."
+        },
+        "foreground": {
+          "$ref": "#/$defs/color",
+          "description": "Default terminal foreground (text) color."
+        },
+        "cursor": {
+          "$ref": "#/$defs/color",
+          "description": "Cursor color."
+        },
+        "cursorText": {
+          "$ref": "#/$defs/color",
+          "description": "Color of text under the cursor."
+        },
+        "selectionBackground": {
+          "$ref": "#/$defs/color",
+          "description": "Selection background color."
+        },
+        "selectionForeground": {
+          "$ref": "#/$defs/color",
+          "description": "Selection foreground color."
+        }
+      }
+    }
+  }
+}
