@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2] - 2026-12-21
+
+### Fixed
+
+- Quitting Pi with `/quit` or Ctrl+D restores the terminal's previous colors instead of leaving the palette stuck.
+- The last applied palette is saved to `~/.pi/agent/pi-bg-state.json` and reapplied when Pi opens a new session. `/bg off` clears the saved palette.
+
 ## [0.1.1] - 2026-12-21
 
 ### Fixed

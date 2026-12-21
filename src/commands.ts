@@ -24,6 +24,8 @@ export interface BgCommandOptions extends TerminalCheckOptions {
 	controller: BgController;
 	write: SequenceWriter;
 	loadConfig?: () => BgConfig;
+	onPaletteApplied?: (name: string) => void;
+	onPaletteCleared?: () => void;
 }
 
 export interface AutocompleteItem {
@@ -143,6 +145,7 @@ function applyPalette(target: string, options: BgCommandOptions): BgCommandResul
 
 	const palette = resolved.palette;
 	options.controller.apply(palette, options.write);
+	options.onPaletteApplied?.(palette.name);
 	return {
 		message: `Background set to ${palette.name} (${palette.description}).`,
 		level: "info",
@@ -218,8 +221,9 @@ function statusResult(controller: BgController, options: BgCommandOptions): BgCo
 	return { message: lines.join("\n"), level: config.errors.length > 0 ? "warning" : "info" };
 }
 
-function restoreResult(controller: BgController, write: SequenceWriter): BgCommandResult {
-	if (controller.restore(write)) {
+function restoreResult(options: BgCommandOptions): BgCommandResult {
+	if (options.controller.restore(options.write)) {
+		options.onPaletteCleared?.();
 		return { message: "Restored the window's previous colors.", level: "info" };
 	}
 	return { message: "No pi-bg palette is active; terminal colors are untouched.", level: "info" };
@@ -262,7 +266,9 @@ function reloadResult(options: BgCommandOptions): BgCommandResult {
 				level = "warning";
 			}
 		} else {
-			controller.restore(options.write);
+			if (controller.restore(options.write)) {
+				options.onPaletteCleared?.();
+			}
 			lines.push(`Palette ${previousActive} no longer exists; restored the window's previous colors.`);
 			level = "warning";
 		}
@@ -294,7 +300,7 @@ export function runBgCommand(args: string, options: BgCommandOptions): BgCommand
 		case "status":
 			return statusResult(options.controller, options);
 		case "off":
-			return restoreResult(options.controller, options.write);
+			return restoreResult(options);
 		case "reload":
 			return reloadResult(options);
 		case "help":

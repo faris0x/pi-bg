@@ -1,6 +1,6 @@
 # pi-bg
 
-Command-driven terminal background palettes for the Pi coding agent in Kitty. Ships with Claude Dark, Claude Light, and eight more palettes. It uses Kitty's per-window color stack, so `/bg off` restores the window's previous colors while the chosen palette stays applied after you quit Pi.
+Command-driven terminal background palettes for the Pi coding agent in Kitty. Ships with Claude Dark, Claude Light, and eight more palettes. It uses Kitty's per-window color stack, so quitting Pi or running `/bg off` restores the window's previous colors. Pi remembers the last palette you applied and enables it again when you reopen it.
 
 ## Features
 
@@ -8,9 +8,9 @@ Command-driven terminal background palettes for the Pi coding agent in Kitty. Sh
 - Ten built-in palettes, including `claude-dark` and `claude-light`.
 - Custom palettes in a JSON config, with optional overrides of built-in names.
 - Colors stay in the Kitty window only. Other windows and your Kitty config are untouched.
-- Restores the previous colors on `/bg off`.
-- Keeps the applied palette after Pi quits, until you change it or run `/bg off`.
-- Opt-in startup palette if you want one applied automatically.
+- Restores the previous colors on `/bg off` and when Pi quits.
+- Remembers the last active palette and reapplies it at the next session start.
+- Opt-in startup palette if you want a fixed palette applied automatically.
 
 ## Install
 
@@ -46,7 +46,7 @@ The extension is command-driven. On a fresh install it does nothing at startup u
 | `/bg set <palette>` | Apply a palette. Alias: `/bg use <palette>`. |
 | `/bg list` | List palettes with background, foreground, description, and tags. Alias: `/bg ls`. |
 | `/bg status` | Show the active palette, terminal support, config path, startup setting, and warnings. |
-| `/bg off` | Restore the colors saved before the first `/bg` apply. Aliases: `/bg restore`, `/bg reset`. |
+| `/bg off` | Restore the colors saved before the first `/bg` apply and forget the active palette. Aliases: `/bg restore`, `/bg reset`. |
 | `/bg reload` | Re-read the config, refresh custom palettes, and re-apply the active palette if it still exists. |
 | `/bg help` | Show command help. |
 | `/bg` | Same as `/bg status`. |
@@ -72,10 +72,11 @@ Built-ins also set a cursor color, cursor text color, and selection colors. The 
 
 ## Configuration
 
-The config file lives at `~/.pi/agent/pi-bg.json` by default.
+The config file lives at `~/.pi/agent/pi-bg.json` by default. The remembered active palette is stored next to it in `~/.pi/agent/pi-bg-state.json`.
 
 - Set `PI_CODING_AGENT_DIR` to move the whole Pi agent directory.
 - Set `PI_BG_CONFIG` to point at a single config file path.
+- Set `PI_BG_STATE` to point at a single state file path.
 - A missing config file is fine. Built-in palettes are always available.
 
 Start with [examples/pi-bg.json](examples/pi-bg.json):
@@ -106,7 +107,7 @@ Start with [examples/pi-bg.json](examples/pi-bg.json):
 | `startup` | palette name or `null` | Palette applied automatically on every interactive session start. Default is `null`, which keeps everything manual. |
 | `palettes` | object, optional | Custom palettes keyed by name. |
 
-With `"startup": "claude-dark"`, the palette is applied on session start and reapplied on `/reload`, new sessions, resume, and fork. Remove `startup` or set it to `null` to return to manual `/bg` control. `/bg off` restores colors for the current session, while the next session applies `startup` again.
+With `"startup": "claude-dark"`, the palette is applied on session start and reapplied on `/reload`, new sessions, resume, and fork. It takes precedence over the remembered last-used palette. Remove `startup` or set it to `null` to let Pi remember whichever palette you last applied with `/bg`; `/bg off` clears that memory so the next session starts with the terminal's own colors.
 
 ### Palette fields
 
@@ -138,7 +139,8 @@ Config problems are reported without breaking valid palettes:
 
 1. `OSC 30001` pushes the window's current colors onto Kitty's per-window stack.
 2. `OSC 21` sets `background`, `foreground`, and any optional colors defined by the palette.
-3. `OSC 30101` pops the saved colors when `/bg off` runs. Quitting Pi leaves the palette in place.
+3. `OSC 30101` pops the saved colors when `/bg off` runs or when Pi quits.
+4. The applied palette name is saved to `~/.pi/agent/pi-bg-state.json` and applied again on the next session start. `/bg off` deletes the saved name.
 
 The extension only writes these sequences when stdout is a TTY and the window looks like a direct Kitty window (`KITTY_WINDOW_ID`, `TERM=xterm-kitty`, or `TERM_PROGRAM=kitty`, with no `TMUX` or `STY`). This keeps other terminals, pipes, tmux, and screen untouched.
 
