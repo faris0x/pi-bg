@@ -1,6 +1,6 @@
 {
   "name": "@faris0x/pi-bg",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Command-driven terminal background palettes for the Pi coding agent in Kitty, with Claude Dark, Claude Light and more built in.",
   "type": "module",
   "license": "MIT",

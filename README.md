@@ -1,6 +1,6 @@
 # pi-bg
 
-Command-driven terminal background palettes for the Pi coding agent in Kitty. Ships with Claude Dark, Claude Light, and eight more palettes. It uses Kitty's per-window color stack, so the window's original colors return when you restore them or leave Pi.
+Command-driven terminal background palettes for the Pi coding agent in Kitty. Ships with Claude Dark, Claude Light, and eight more palettes. It uses Kitty's per-window color stack, so `/bg off` restores the window's previous colors while the chosen palette stays applied after you quit Pi.
 
 ## Features
 
@@ -8,7 +8,8 @@ Command-driven terminal background palettes for the Pi coding agent in Kitty. Sh
 - Ten built-in palettes, including `claude-dark` and `claude-light`.
 - Custom palettes in a JSON config, with optional overrides of built-in names.
 - Colors stay in the Kitty window only. Other windows and your Kitty config are untouched.
-- Restores the previous colors on `/bg off`, session shutdown, and process exit.
+- Restores the previous colors on `/bg off`.
+- Keeps the applied palette after Pi quits, until you change it or run `/bg off`.
 - Opt-in startup palette if you want one applied automatically.
 
 ## Install
@@ -137,7 +138,7 @@ Config problems are reported without breaking valid palettes:
 
 1. `OSC 30001` pushes the window's current colors onto Kitty's per-window stack.
 2. `OSC 21` sets `background`, `foreground`, and any optional colors defined by the palette.
-3. `OSC 30101` pops the saved colors when `/bg off` runs, the session shuts down, or the process exits.
+3. `OSC 30101` pops the saved colors when `/bg off` runs. Quitting Pi leaves the palette in place.
 
 The extension only writes these sequences when stdout is a TTY and the window looks like a direct Kitty window (`KITTY_WINDOW_ID`, `TERM=xterm-kitty`, or `TERM_PROGRAM=kitty`, with no `TMUX` or `STY`). This keeps other terminals, pipes, tmux, and screen untouched.
 
